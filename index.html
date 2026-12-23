@@ -7,61 +7,97 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
-*{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent}
-html,body{overflow-x:hidden;width:100%}
-body{margin:0;background:#eef1f4;padding:12px;padding-bottom:30px}
-h2{text-align:center;margin:8px 0 14px;font-size:22px}
-.card{background:#fff;padding:14px;border-radius:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #e8e8e8;overflow:hidden;width:100%;max-width:100%}
-.due-card{background:#fff1f2;border:2px solid #e11d48}
-.due-title{color:#be123c;font-size:18px;font-weight:800;margin:0 0 8px}
-.due-item{background:#fff;padding:10px 12px;border-radius:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border:1px solid #fecdd3;gap:8px;flex-wrap:wrap}
-.due-item b{font-size:16px}
-.due-item span{font-size:13px;color:#64748b}
-input{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;font-size:16px;background:#fafafa;max-width:100%;display:block;min-width:0}
-input[type="date"]{width:100% !important;max-width:100% !important;min-width:0 !important;-webkit-appearance:none;appearance:none;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#F2F4F7;padding:0;padding-bottom:90px;color:#111}
+.topbar{background:#0B0F14;color:#fff;padding:16px 16px 14px;position:sticky;top:0;z-index:10;border-radius:0 0 20px 20px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.topbar h1{margin:0;font-size:22px}
+.topbar p{margin:4px 0 0;font-size:12px;opacity:.7}
+.wrap{padding:12px}
+.card{background:#fff;padding:16px;border-radius:18px;margin-bottom:12px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid #EEF0F3;overflow:hidden;width:100%}
+.client-card{padding:0;overflow:hidden}
+.client-head{padding:16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.client-head:active{background:#F8FAFC}
+.client-main{flex:1;min-width:0}
+.client-name{font-size:18px;font-weight:800;word-break:break-word}
+.client-sub{font-size:13px;color:#64748B;margin-top:3px}
+.client-bal{text-align:right;flex-shrink:0}
+.client-bal b{font-size:17px;color:#111}
+.client-bal span{display:block;font-size:11px;color:#64748B;margin-top:2px}
+.client-date{font-size:12px;color:#BE123C;font-weight:700;margin-top:3px}
+.arrow{font-size:22px;color:#94A3B8;flex-shrink:0;transition:.2s}
+.arrow.open{transform:rotate(90deg)}
+.client-body{padding:0 16px 16px;border-top:1px dashed #E2E8F0;display:none}
+.client-body.show{display:block}
+.due-card{border:2px solid #E11D48;background:#FFF1F2}
+.due-title{color:#BE123C;font-size:16px;font-weight:800;margin:0 0 8px}
+.due-item{background:#fff;padding:12px;border-radius:14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;border:1px solid #FECDD3;gap:8px}
+.loan-box{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin:12px 0}
+.loan-box.due-loan{border:2px solid #E11D48;background:#FFF1F2}
+input{width:100%;padding:13px;margin:6px 0;border:1px solid #E2E8F0;border-radius:12px;font-size:15px;background:#F8FAFC;display:block;min-width:0}
 input:focus{outline:none;border-color:#111;background:#fff}
-button{padding:11px 12px;border:0;border-radius:10px;background:#111;color:#fff;margin:4px 2px;cursor:pointer;font-size:15px;font-weight:600}
-.green{background:#0a7a42}.red{background:#e11d48}.blue{background:#0b5ed7}.orange{background:#e67e00}.grey{background:#475569}.light{background:#f1f5f9;color:#111}
-.flex{display:flex;gap:8px;flex-wrap:wrap} .flex>*{flex:1;min-width:120px}
-table{width:100%;border-collapse:collapse;font-size:14px} th,td{border-bottom:1px solid #eee;padding:8px 4px;text-align:left}
-small{color:#64748b}
-.client-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.client-name{font-size:19px;font-weight:800;word-break:break-word}
-.badge{font-size:12px;padding:4px 8px;border-radius:20px;background:#dcfce7;color:#166534;font-weight:700;white-space:nowrap}
-.badge-closed{background:#fee2e2;color:#991b1b}
-.badge-due{background:#fee2e2;color:#991b1b}
-.info-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px dashed #eee;font-size:15px;gap:8px}
-.info-row b{font-size:15px;text-align:right}
-.remark-box{background:#fffbeb;border:1px dashed #f59e0b;padding:8px 10px;border-radius:10px;font-size:14px;margin-top:8px;color:#92400e;word-break:break-word}
-.pdf-item{background:#f8fafc;padding:9px 10px;border-radius:10px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;border:1px solid #e2e8f0;gap:8px;flex-wrap:wrap}
-.pdf-item span{flex:1;min-width:140px;font-size:14px;word-break:break-word}
-.pdf-btns{display:flex;gap:6px}
-.pdf-btns button{padding:7px 12px;font-size:13px;margin:0}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99;padding:14px;overflow:auto}
-.modal-box{background:#fff;border-radius:16px;padding:16px;max-width:520px;margin:20px auto;width:100%}
+button{padding:12px 12px;border:0;border-radius:12px;background:#111;color:#fff;margin:4px 2px;cursor:pointer;font-size:14px;font-weight:600}
+button:active{transform:scale(.98)}
+.green{background:#0A7A42}.red{background:#E11D48}.blue{background:#0B5ED7}.orange{background:#E67E00}.grey{background:#475569}.light{background:#EEF2F7;color:#111}.purple{background:#7C3AED}
+.flex{display:flex;gap:8px;flex-wrap:wrap}.flex>*{flex:1;min-width:120px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{border-bottom:1px solid #eee;padding:8px 4px;text-align:left}
+small{color:#64748B}
+.badge{font-size:11px;padding:5px 9px;border-radius:20px;background:#DCFCE7;color:#166534;font-weight:700;white-space:nowrap}
+.badge-closed{background:#FEE2E2;color:#991B1B}
+.badge-due{background:#FEE2E2;color:#991B1B}
+.info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #EEE;font-size:14px;gap:8px}
+.info-row b{font-size:14px;text-align:right}
+.remark-box{background:#FFFBEB;border:1px dashed #F59E0B;padding:9px 11px;border-radius:12px;font-size:13px;margin-top:8px;color:#92400E;word-break:break-word}
+.pay-item{background:#fff;padding:9px 11px;border-radius:11px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;border:1px solid #E2E8F0;gap:8px}
+.pay-item span{font-size:13px}
+.pay-item button{padding:7px 10px;font-size:12px;margin:0}
+.pdf-item{background:#F8FAFC;padding:9px 11px;border-radius:11px;margin:6px 0;display:flex;justify-content:space-between;align-items:center;border:1px solid #E2E8F0;gap:8px;flex-wrap:wrap}
+.pdf-item span{flex:1;min-width:140px;font-size:13px;word-break:break-word}
+.pdf-btns{display:flex;gap:6px}.pdf-btns button{padding:7px 12px;font-size:12px;margin:0}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;padding:14px;overflow:auto}
+.modal-box{background:#fff;border-radius:20px;padding:18px;max-width:520px;margin:20px auto;width:100%}
+.total-box{background:#0B0F14;color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.total-box h3{margin:0;font-size:13px;opacity:.7;font-weight:600}
+.total-box h2{margin:6px 0 0;font-size:28px}
+.total-grid{display:flex;gap:10px;margin-top:12px}
+.total-grid div{flex:1;background:rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.total-grid small{color:#ddd;display:block;font-size:11px}
+.total-grid b{font-size:15px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E2E8F0;display:flex;justify-content:space-around;padding:8px 0 14px;z-index:20;box-shadow:0 -2px 12px rgba(0,0,0,.06)}
+.bottom-nav button{background:none;color:#64748B;padding:6px 10px;margin:0;font-size:11px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+.bottom-nav button span{font-size:20px}
+.bottom-nav button.active{color:#0B0F14}
+.bottom-nav button.add-btn{background:#0B0F14;color:#fff;border-radius:50%;width:52px;height:52px;flex:none;margin-top:-26px;font-size:22px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.section-title{font-size:16px;font-weight:800;margin:14px 2px 8px}
 </style>
 </head>
 <body>
-<h2>Interest Ledger</h2>
 
+<div id="mainApp">
+<div class="topbar"><div><h1>Interest Ledger</h1><p>Local - Data in this device only</p></div></div>
+<div class="wrap">
+<div id="totalBox"></div>
 <div id="dueBox"></div>
-
-<div class="card">
+<div class="card" id="addClientCard">
 <h3 style="margin:0 0 8px">Add New Client</h3>
 <input id="cname" placeholder="Client Name">
 <input id="cphone" placeholder="Mobile Number">
-<input id="camt" type="number" placeholder="Given Amount" inputmode="numeric">
+<input id="camt" type="number" placeholder="Loan Amount" inputmode="numeric">
 <input id="crate" type="number" placeholder="Interest % Monthly" inputmode="decimal">
 <input id="cdate" type="date">
-<input id="cremark" placeholder="Remark (Only for you)">
+<input id="cremark" placeholder="Remark">
 <button class="green" style="width:100%" onclick="addClient()">+ Add Client</button>
 </div>
-
+<div class="section-title">Clients</div>
 <div id="list"></div>
-
-<div class="card">
-<h3 style="margin:0 0 8px">History - All Entries</h3>
-<div id="history"></div>
+<div class="card" id="historyCard"><h3 style="margin:0 0 8px">History</h3><div id="history"></div></div>
+</div>
+<div class="bottom-nav" id="bottomNav">
+<button class="active" onclick="navHome(this)"><span>⌂</span>Home</button>
+<button onclick="navClients(this)"><span>👥</span>Clients</button>
+<button class="add-btn" onclick="navAdd(this)">+</button>
+<button onclick="navHistory(this)"><span>◷</span>History</button>
+<button onclick="navDue(this)"><span>!</span>Due</button>
+</div>
 </div>
 
 <div id="statementModal" class="modal" onclick="if(event.target==this) closeStatement()">
@@ -72,227 +108,204 @@ small{color:#64748b}
 </div>
 
 <script>
-let data = JSON.parse(localStorage.getItem('interestData')||'[]');
+let data = JSON.parse(localStorage.getItem('interestData')||'[]').map(normalizeClient);
+let expandedId = null;
 document.getElementById('cdate').value = new Date().toISOString().slice(0,10);
+function normalizeClient(c){
+  if(c.loans && Array.isArray(c.loans)){ c.loans.forEach(l=>{ if(!l.remark) l.remark=''; if(!l.principalPaid) l.principalPaid=[]; if(!l.interestPaid) l.interestPaid=[]; if(!l.pdfs) l.pdfs=[]; }); return c; }
+  let loan = { id: Date.now(), given: c.given||0, rate: c.rate||0, date: c.date||new Date().toISOString().slice(0,10), remark: c.remark||'', principalPaid: c.principalPaid||[], interestPaid: c.interestPaid||[], pdfs: c.pdfs||[] };
+  c.loans = [loan]; delete c.given; delete c.rate; delete c.date; delete c.principalPaid; delete c.interestPaid; delete c.pdfs; return c;
+}
 function save(){ localStorage.setItem('interestData', JSON.stringify(data)); render(); }
+function totalPrincipalPaidLoan(l){ return (l.principalPaid||[]).reduce((s,p)=>s+p.amount,0); }
+function totalInterestPaidLoan(l){ return (l.interestPaid||[]).reduce((s,p)=>s+p.amount,0); }
+function remainingPrincipalLoan(l){ return Math.max(0, l.given - totalPrincipalPaidLoan(l)); }
+function pendingInterestLoan(l){
+ if(!l.rate) return 0;
+ let months=Math.max(0,(new Date()-new Date(l.date))/(1000*60*60*24*30));
+ return Math.round(l.given * l.rate / 100 * months) - totalInterestPaidLoan(l);
+}
+function isLoanDue(l){ if(!l.rate) return false; if(pendingInterestLoan(l) <= 0) return false; let days=(new Date()-new Date(l.date))/(1000*60*60*24); return days>=30; }
+function nextDueDate(c){
+ if(!c.loans || c.loans.length==0) return '-';
+ let dates = c.loans.map(l=>{ let d=new Date(l.date); d.setMonth(d.getMonth()+1); return d; });
+ let earliest = new Date(Math.min(...dates));
+ return earliest.toISOString().slice(0,10);
+}
+function toggleClient(id){ if(expandedId === id) expandedId = null; else expandedId = id; render(); }
+function navHome(el){ setActive(el); window.scrollTo({top:0,behavior:'smooth'}); }
+function navClients(el){ setActive(el); document.getElementById('list').scrollIntoView({behavior:'smooth'}); }
+function navAdd(el){ setActive(el); document.getElementById('addClientCard').scrollIntoView({behavior:'smooth'}); document.getElementById('cname').focus(); }
+function navHistory(el){ setActive(el); document.getElementById('historyCard').scrollIntoView({behavior:'smooth'}); }
+function navDue(el){ setActive(el); document.getElementById('dueBox').scrollIntoView({behavior:'smooth'}); }
+function setActive(el){ document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.remove('active')); if(el) el.classList.add('active'); }
 function addClient(){
  let n=cname.value.trim(), p=cphone.value.trim(), amt=+camt.value, rate=+crate.value||0, dt=cdate.value||new Date().toISOString().slice(0,10), rem=cremark.value.trim();
- if(!n||!amt) return alert('Please fill Name and Amount. Interest is Optional.');
- data.push({id:Date.now(), name:n, phone:p, given:amt, rate:rate, date:dt, remark:rem, principalPaid:[], interestPaid:[], pdfs:[], closed:false});
+ if(!n||!amt) return alert('Please fill Name and Amount.');
+ let loan = { id: Date.now(), given: amt, rate: rate, date: dt, remark: rem, principalPaid:[], interestPaid:[], pdfs:[] };
+ let newId = Date.now();
+ data.push({id:newId, name:n, phone:p, remark:'', closed:false, loans:[loan]});
+ expandedId = newId;
  cname.value=cphone.value=camt.value=crate.value=cremark.value=''; document.getElementById('cdate').value=new Date().toISOString().slice(0,10); save();
 }
-function totalPrincipalPaid(c){ return c.principalPaid.reduce((s,p)=>s+p.amount,0); }
-function totalInterestPaid(c){ return c.interestPaid.reduce((s,p)=>s+p.amount,0); }
-function remainingPrincipal(c){ return Math.max(0, c.given - totalPrincipalPaid(c)); }
-function pendingInterest(c){
- if(!c.rate) return 0;
- let now=new Date(); let start=new Date(c.date);
- let months=Math.max(0,(now-start)/(1000*60*60*24*30));
- let totalDueApprox = Math.round(c.given * c.rate / 100 * months);
- return totalDueApprox - totalInterestPaid(c);
+function addLoan(cid){
+ let amt=+prompt('Loan Amount?')||0; if(!amt) return;
+ let rate=+prompt('Interest % Monthly (0 = No Interest)')||0;
+ let dt=prompt('Loan Date (YYYY-MM-DD)', new Date().toISOString().slice(0,10))||new Date().toISOString().slice(0,10);
+ let rem=prompt('Remark (Optional)','')||'';
+ let c=data.find(x=>x.id==cid);
+ c.loans.push({id:Date.now(), given:amt, rate:rate, date:dt, remark:rem, principalPaid:[], interestPaid:[], pdfs:[]});
+ save();
 }
-function isDue(c){
- if(c.closed) return false;
- if(!c.rate) return false;
- let pend = pendingInterest(c);
- if(pend <= 0) return false;
- let now=new Date(); let start=new Date(c.date);
- let days = (now - start)/(1000*60*60*24);
- if(days < 30) return false;
- return true;
+function editLoan(cid, lid){
+ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid);
+ let g=prompt('Edit Loan Amount', l.given); if(g!==null && g!=='') l.given=+g;
+ let r=prompt('Edit Interest % Monthly', l.rate); if(r!==null && r!=='') l.rate=+r||0;
+ let d=prompt('Edit Loan Date (YYYY-MM-DD)', l.date); if(d) l.date=d;
+ let rem=prompt('Edit Remark', l.remark||''); if(rem!==null) l.remark=rem;
+ save();
 }
-function addPrincipal(id){
+function deleteLoan(cid, lid){
+ let c=data.find(x=>x.id==cid);
+ if(c.loans.length<=1) return alert('At least one loan is required.');
+ if(confirm('Delete this Loan?')){ c.loans=c.loans.filter(x=>x.id!=lid); save(); }
+}
+function addPrincipal(cid, lid){
+ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid);
  let amt=+prompt('Principal Received Amount?')||0; if(!amt) return;
- let c=data.find(x=>x.id==id);
- c.principalPaid.push({date:new Date().toISOString().slice(0,10), amount:amt}); save();
+ let dt=prompt('Date (YYYY-MM-DD)', new Date().toISOString().slice(0,10))||new Date().toISOString().slice(0,10);
+ l.principalPaid.push({date:dt, amount:amt}); save();
 }
-function addInterest(id){
+function addInterest(cid, lid){
+ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid);
  let amt=+prompt('Interest Received Amount?')||0; if(!amt) return;
- let c=data.find(x=>x.id==id);
- c.interestPaid.push({date:new Date().toISOString().slice(0,10), amount:amt}); save();
+ let dt=prompt('Date (YYYY-MM-DD)', new Date().toISOString().slice(0,10))||new Date().toISOString().slice(0,10);
+ l.interestPaid.push({date:dt, amount:amt}); save();
+}
+function editPaymentDate(cid, lid, type, idx){
+ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid);
+ let arr = type=='P' ? l.principalPaid : l.interestPaid;
+ let nd = prompt('Edit Payment Date (YYYY-MM-DD)', arr[idx].date);
+ if(nd){ arr[idx].date=nd; save(); }
 }
 function editClient(id){
  let c=data.find(x=>x.id==id);
  let n=prompt('Edit Client Name',c.name); if(n) c.name=n;
- let g=prompt('Edit Given Amount',c.given); if(g!==null && g!=='') c.given=+g;
- let r=prompt('Edit Interest % Monthly (0 = No Interest)',c.rate); if(r!==null && r!=='') c.rate=+r||0;
- let rem=prompt('Edit Remark (Only for you)',c.remark||''); if(rem!==null) c.remark=rem;
+ let ph=prompt('Edit Mobile Number',c.phone||''); if(ph!==null) c.phone=ph;
  save();
 }
-function delClient(id){ if(confirm('Delete this account?')){ data=data.filter(x=>x.id!=id); save(); } }
-function closeAccount(id){ if(confirm('Mark this account as Closed?')){ let c=data.find(x=>x.id==id); c.closed=true; save(); } }
-function buildPDF(c, label){
- const { jsPDF } = window.jspdf;
- const doc = new jsPDF();
+function delClient(id){ if(confirm('Delete this client?')){ data=data.filter(x=>x.id!=id); if(expandedId===id) expandedId=null; save(); } }
+function closeAccount(id){ if(confirm('Mark as Closed?')){ let c=data.find(x=>x.id==id); c.closed=true; save(); } }
+function buildPDFLoan(c, l){
+ const { jsPDF } = window.jspdf; const doc = new jsPDF();
  doc.setFontSize(20); doc.setFont(undefined,'bold'); doc.text('INTEREST LEDGER', 14, 16);
  doc.setFontSize(11); doc.setFont(undefined,'normal'); doc.text('Client Statement', 14, 23);
  doc.setDrawColor(0); doc.setLineWidth(0.5); doc.line(14,27,196,27);
- doc.autoTable({
-  startY:30,
-  head:[['Field','Details']],
-  body:[
-   ['Name', c.name],
-   ['Mobile', c.phone||'-'],
-   ['Loan Date', c.date],
-   ['Given Amount', 'Rs. '+c.given],
-   ['Interest Rate', c.rate ? c.rate+'% Monthly' : 'No Interest'],
-   ['Status', c.closed ? 'ACCOUNT CLOSED' : 'Active']
-  ],
-  theme:'grid',
-  headStyles:{fillColor:[17,17,17], textColor:255, fontStyle:'bold'},
-  styles:{fontSize:11, cellPadding:3},
-  columnStyles:{0:{fontStyle:'bold', cellWidth:50}}
- });
- let after = doc.lastAutoTable.finalY + 6;
- doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.text('Summary', 14, after);
- doc.autoTable({
-  startY:after+2,
-  head:[['Item','Amount']],
-  body:[
-   ['Remaining Principal','Rs. '+remainingPrincipal(c)],
-   ['Total Principal Received','Rs. '+totalPrincipalPaid(c)],
-   ['Total Interest Received','Rs. '+totalInterestPaid(c)],
-   ['Pending Interest','Rs. '+pendingInterest(c)],
-   ['Total To Receive','Rs. '+(remainingPrincipal(c)+Math.max(0,pendingInterest(c)))]
-  ],
-  theme:'grid',
-  headStyles:{fillColor:[11,94,215], textColor:255},
-  styles:{fontSize:11, cellPadding:3}
- });
- let after2 = doc.lastAutoTable.finalY + 6;
- doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.text('Payment History', 14, after2);
- let rows=[];
- c.principalPaid.forEach(p=>rows.push([p.date,'Principal Received','Rs. '+p.amount]));
- c.interestPaid.forEach(p=>rows.push([p.date,'Interest Received','Rs. '+p.amount]));
- rows.sort((a,b)=>new Date(a[0])-new Date(b[0]));
- doc.autoTable({
-  startY:after2+2,
-  head:[['Date','Type','Amount']],
-  body: rows.length?rows:[['-','No Payments Yet','-']],
-  theme:'grid',
-  headStyles:{fillColor:[17,17,17], textColor:255, fontStyle:'bold'},
-  styles:{fontSize:11, cellPadding:3}
- });
- let finalY = doc.lastAutoTable.finalY + 14;
- doc.setFontSize(10); doc.text('Received By: ________________', 14, finalY);
- doc.text('Client Sign: ________________', 120, finalY);
- doc.setFontSize(9); doc.text('Generated on '+new Date().toLocaleDateString('en-IN'), 14, finalY+10);
- doc.save(`${c.name}-${label}-${new Date().toISOString().slice(0,10)}.pdf`);
+ doc.autoTable({ startY:30, head:[['Field','Details']], body:[['Name', c.name],['Mobile', c.phone||'-'],['Loan Date', l.date],['Given Amount', 'Rs. '+l.given],['Interest Rate', l.rate ? l.rate+'% Monthly' : 'No Interest'],['Remark', l.remark||'-'],['Status', c.closed ? 'CLOSED' : 'Active']], theme:'grid', headStyles:{fillColor:[17,17,17], textColor:255, fontStyle:'bold'}, styles:{fontSize:11, cellPadding:3}, columnStyles:{0:{fontStyle:'bold', cellWidth:50}} });
+ let after = doc.lastAutoTable.finalY + 6; doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.text('Summary', 14, after);
+ doc.autoTable({ startY:after+2, head:[['Item','Amount']], body:[['Remaining Principal','Rs. '+remainingPrincipalLoan(l)],['Total Principal Received','Rs. '+totalPrincipalPaidLoan(l)],['Total Interest Received','Rs. '+totalInterestPaidLoan(l)],['Pending Interest','Rs. '+pendingInterestLoan(l)],['Total To Receive','Rs. '+(remainingPrincipalLoan(l)+Math.max(0,pendingInterestLoan(l)))]], theme:'grid', headStyles:{fillColor:[11,94,215], textColor:255}, styles:{fontSize:11, cellPadding:3} });
+ let after2 = doc.lastAutoTable.finalY + 6; doc.setFontSize(12); doc.setFont(undefined,'bold'); doc.text('Payment History', 14, after2);
+ let rows=[]; l.principalPaid.forEach(p=>rows.push([p.date,'Principal Received','Rs. '+p.amount])); l.interestPaid.forEach(p=>rows.push([p.date,'Interest Received','Rs. '+p.amount])); rows.sort((a,b)=>new Date(a[0])-new Date(b[0]));
+ doc.autoTable({ startY:after2+2, head:[['Date','Type','Amount']], body: rows.length?rows:[['-','No Payments Yet','-']], theme:'grid', headStyles:{fillColor:[17,17,17], textColor:255, fontStyle:'bold'}, styles:{fontSize:11, cellPadding:3} });
+ let finalY = doc.lastAutoTable.finalY + 14; doc.setFontSize(10); doc.text('Received By: ________________', 14, finalY); doc.text('Client Sign: ________________', 120, finalY); doc.setFontSize(9); doc.text('Generated on '+new Date().toLocaleDateString('en-IN'), 14, finalY+10);
+ doc.save(`${c.name}-Statement-${new Date().toISOString().slice(0,10)}.pdf`);
 }
-function generatePDFById(id, label){
- let c=data.find(x=>x.id==id);
- buildPDF(c, label);
- c.pdfs.push({name:`${label} - ${new Date().toISOString().slice(0,10)}`, date:new Date().toISOString().slice(0,10)});
+function generatePDFById(cid, lid, label){
+ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid);
+ buildPDFLoan(c, l);
+ l.pdfs.push({name:`${label} - ${new Date().toISOString().slice(0,10)}`, date:new Date().toISOString().slice(0,10)});
  save();
 }
-function deletePDF(cid, idx){ if(confirm('Delete this PDF record?')){ let c=data.find(x=>x.id==cid); c.pdfs.splice(idx,1); save(); } }
-function viewPDF(cid, idx){
+function deletePDF(cid, lid, idx){ if(confirm('Delete this PDF record?')){ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid); l.pdfs.splice(idx,1); save(); } }
+function viewPDF(cid, lid, idx){ let c=data.find(x=>x.id==cid); let l=c.loans.find(x=>x.id==lid); let p=l.pdfs[idx]; viewStatement(cid, lid, p?p.name:'Statement'); }
+function viewStatement(cid, lid, pdfName){
  let c=data.find(x=>x.id==cid);
- let p=c.pdfs[idx];
- viewStatement(cid, p ? p.name : 'Statement');
-}
-function viewStatement(id, pdfName){
- let c=data.find(x=>x.id==id);
+ let l = lid ? c.loans.find(x=>x.id==lid) : c.loans[0];
  document.getElementById('stTitle').innerText = c.name + ' - Statement' + (pdfName ? ' ('+pdfName+')' : '');
- let rows='';
- let all=[...c.principalPaid.map(p=>({date:p.date,type:'Principal Received',amt:p.amount})), ...c.interestPaid.map(p=>({date:p.date,type:'Interest Received',amt:p.amount}))].sort((a,b)=>new Date(a.date)-new Date(b.date));
+ let rows=''; let all=[...(l.principalPaid||[]).map(p=>({date:p.date,type:'Principal Received',amt:p.amount})), ...(l.interestPaid||[]).map(p=>({date:p.date,type:'Interest Received',amt:p.amount}))].sort((a,b)=>new Date(a.date)-new Date(b.date));
  all.forEach(r=>{ rows+=`<tr><td>${r.date}</td><td>${r.type}</td><td>Rs. ${r.amt}</td></tr>`; });
- document.getElementById('stBody').innerHTML = `
-  <div class="info-row"><span>Given Amount</span><b>Rs. ${c.given}</b></div>
-  <div class="info-row"><span>Rate</span><b>${c.rate ? c.rate+'% Monthly' : 'No Interest'}</b></div>
-  <div class="info-row"><span>Remaining Principal</span><b>Rs. ${remainingPrincipal(c)}</b></div>
-  <div class="info-row"><span>Pending Interest</span><b>Rs. ${pendingInterest(c)}</b></div>
-  <div class="info-row"><span>Loan Date</span><b>${c.date}</b></div>
-  <h4>Payments</h4>
-  <table><tr><th>Date</th><th>Type</th><th>Amount</th></tr>${rows||'<tr><td colspan=3>No payments yet</td></tr>'}</table>
-  <div class="flex" style="margin-top:12px"><button class="grey" style="width:100%" onclick="generatePDFById(${c.id},'Statement')">Generate PDF Now</button></div>
- `;
+ document.getElementById('stBody').innerHTML = `<div class="info-row"><span>Given Amount</span><b>Rs. ${l.given}</b></div><div class="info-row"><span>Rate</span><b>${l.rate ? l.rate+'% Monthly' : 'No Interest'}</b></div><div class="info-row"><span>Remaining Principal</span><b>Rs. ${remainingPrincipalLoan(l)}</b></div><div class="info-row"><span>Pending Interest</span><b>Rs. ${pendingInterestLoan(l)}</b></div><div class="info-row"><span>Loan Date</span><b>${l.date}</b></div><div class="info-row"><span>Remark</span><b>${l.remark||'-'}</b></div><h4>Payments</h4><table><tr><th>Date</th><th>Type</th><th>Amount</th></tr>${rows||'<tr><td colspan=3>No payments yet</td></tr>'}</table><div class="flex" style="margin-top:12px"><button class="grey" style="width:100%" onclick="generatePDFById(${c.id},${l.id},'Statement')">Generate PDF</button></div>`;
  document.getElementById('statementModal').style.display='block';
 }
 function closeStatement(){ document.getElementById('statementModal').style.display='none'; }
 function checkAutoPDF(){
  let now=new Date();
- data.forEach(c=>{
-  let loanDate=new Date(c.date);
-  let monthsPassed=(now.getFullYear()-loanDate.getFullYear())*12+(now.getMonth()-loanDate.getMonth());
-  if(monthsPassed>=1){
-   let ml=now.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
-   if(!c.pdfs.some(p=>p.name.includes(ml))){
-    c.pdfs.push({name:`Monthly Auto - ${ml}`, date:now.toISOString().slice(0,10), auto:true});
-   }
-  }
- });
- localStorage.setItem('interestData', JSON.stringify(data));
+ data.forEach(c=>{ c.loans.forEach(l=>{ let loanDate=new Date(l.date); let monthsPassed=(now.getFullYear()-loanDate.getFullYear())*12+(now.getMonth()-loanDate.getMonth()); if(monthsPassed>=1){ let ml=now.toLocaleDateString('en-IN',{month:'long',year:'numeric'}); if(!l.pdfs.some(p=>p.name.includes(ml))){ l.pdfs.push({name:`Monthly Auto - ${ml}`, date:now.toISOString().slice(0,10), auto:true}); } } }); });
 }
-function sendDueNotifications(dueList){
- if(!('Notification' in window)) return;
- if(Notification.permission === 'default'){
-   Notification.requestPermission().then(p=>{
-     if(p==='granted') showNotifications(dueList);
-   });
- } else if(Notification.permission === 'granted'){
-   showNotifications(dueList);
- }
-}
-function showNotifications(dueList){
- let today = new Date().toISOString().slice(0,10);
- let lastNotified = localStorage.getItem('lastDueNotifyDate');
- if(lastNotified === today) return;
- if(dueList.length===0) return;
- dueList.forEach(c=>{
-   let pend = pendingInterest(c);
-   try{ new Notification(c.name + ' - Interest Due Rs. ' + pend, { body: 'Interest Due - Rs. ' + pend + ' | Loan Date: ' + c.date, tag: 'due-'+c.id }); }catch(e){}
- });
- localStorage.setItem('lastDueNotifyDate', today);
-}
+function sendDueNotifications(dueList){ if(!('Notification' in window)) return; if(Notification.permission === 'default'){ Notification.requestPermission().then(p=>{ if(p==='granted') showNotifications(dueList); }); } else if(Notification.permission === 'granted'){ showNotifications(dueList); } }
+function showNotifications(dueList){ let today = new Date().toISOString().slice(0,10); let lastNotified = localStorage.getItem('lastDueNotifyDate'); if(lastNotified === today) return; if(dueList.length===0) return; dueList.forEach(o=>{ let pend = pendingInterestLoan(o.loan); try{ new Notification(o.client.name + ' - Interest Due Rs. ' + pend, { body: 'Interest Due - Rs. ' + pend + ' | Loan Date: ' + o.loan.date, tag: 'due-'+o.loan.id }); }catch(e){} }); localStorage.setItem('lastDueNotifyDate', today); }
 function render(){
  checkAutoPDF();
- let dueList = data.filter(c=>isDue(c));
- let dueHtml = '';
+ let dueList=[];
+ data.forEach(c=>{ if(!c.closed) c.loans.forEach(l=>{ if(isLoanDue(l)) dueList.push({client:c, loan:l}); }); });
+ let totalGivenAll = data.reduce((s,c)=>s+c.loans.reduce((a,l)=>a+l.given,0),0);
+ let totalRemAll = data.reduce((s,c)=>s+c.loans.reduce((a,l)=>a+remainingPrincipalLoan(l),0),0);
+ let totalPendAll = data.reduce((s,c)=>s+c.loans.reduce((a,l)=>a+Math.max(0,pendingInterestLoan(l)),0),0);
+ document.getElementById('totalBox').innerHTML = `<div class="total-box"><h3>TOTAL OUTSTANDING</h3><h2>Rs. ${totalRemAll+totalPendAll}</h2><div class="total-grid"><div><small>Total Given</small><b>Rs. ${totalGivenAll}</b></div><div><small>Principal Left</small><b>Rs. ${totalRemAll}</b></div><div><small>Interest Left</small><b>Rs. ${totalPendAll}</b></div></div></div>`;
+ let dueHtml='';
  if(dueList.length>0){
-   dueHtml = `<div class="card due-card"><p class="due-title">Interest Due Today - ${dueList.length} Client</p>`;
-   dueList.forEach(c=>{
-     let pend = pendingInterest(c);
-     dueHtml += `<div class="due-item"><div><b>${c.name}</b><br><span>Loan: ${c.date} | Rate: ${c.rate}%</span></div><div style="text-align:right"><b style="color:#be123c">Rs. ${pend}</b><br><button class="green" style="padding:8px 12px;font-size:13px;margin:4px 0 0" onclick="addInterest(${c.id})">Interest Received</button></div></div>`;
-   });
-   dueHtml += `<small>Ye list tab tak upar rahegi jab tak Interest Received ki entry nahi kar dete.</small></div>`;
+   dueHtml = `<div class="card due-card"><p class="due-title">Interest Due Today - ${dueList.length} Loan</p>`;
+   dueList.forEach(o=>{ let pend=pendingInterestLoan(o.loan); dueHtml += `<div class="due-item"><div><b>${o.client.name}</b><br><span>Loan: ${o.loan.date} | Rs. ${o.loan.given} | Rate: ${o.loan.rate}%</span></div><div style="text-align:right"><b style="color:#BE123C">Rs. ${pend}</b><br><button class="green" style="padding:8px 12px;font-size:13px;margin:4px 0 0" onclick="addInterest(${o.client.id},${o.loan.id})">Interest Received</button></div></div>`; });
+   dueHtml += `</div>`;
  }
  document.getElementById('dueBox').innerHTML = dueHtml;
  let sorted = [...data].sort((a,b)=>{
-   let da = isDue(a)?0:1, db = isDue(b)?0:1;
-   if(da!==db) return da-db;
-   return b.id - a.id;
+   let da = a.loans.some(l=>isLoanDue(l))?0:1, db = b.loans.some(l=>isLoanDue(l))?0:1;
+   if(da!==db) return da-db; return b.id - a.id;
  });
  let h='';
  sorted.forEach(c=>{
-  let rem=remainingPrincipal(c); let pend=pendingInterest(c);
-  let dueBadge = isDue(c) ? `<span class="badge badge-due">DUE Rs. ${pend}</span>` : '';
+  let totalGiven = c.loans.reduce((s,l)=>s+l.given,0);
+  let totalRem = c.loans.reduce((s,l)=>s+remainingPrincipalLoan(l),0);
+  let totalPend = c.loans.reduce((s,l)=>s+Math.max(0,pendingInterestLoan(l)),0);
+  let totalBal = totalRem+Math.max(0,totalPend);
+  let anyDue = c.loans.some(l=>isLoanDue(l));
+  let isOpen = expandedId === c.id;
+  let dueBadge = anyDue ? `<span class="badge badge-due">DUE</span>` : '';
+  let loanDates = c.loans.map(l=>l.date).join(', ');
   let remarkHtml = c.remark ? `<div class="remark-box">Remark: ${c.remark}</div>` : '';
-  let pdfHtml=c.pdfs.map((p,i)=>`<div class="pdf-item"><span>${p.name}</span><div class="pdf-btns"><button class="blue" onclick="viewPDF(${c.id},${i})">View</button><button class="red" onclick="deletePDF(${c.id},${i})">Delete</button></div></div>`).join('');
-  h+=`<div class="card" ${isDue(c)?'style="border:2px solid #e11d48"':''}>
-   <div class="client-head"><div class="client-name">${c.name}</div><div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end"><span class="badge ${c.closed?'badge-closed':''}">${c.closed?'CLOSED':'ACTIVE'}</span>${dueBadge}</div></div>
-   <small>${c.phone||''} | Loan Date: ${c.date}</small>
-   ${remarkHtml}
-   <div style="margin-top:10px">
-    <div class="info-row"><span>Given Amount</span><b>Rs. ${c.given}</b></div>
-    <div class="info-row"><span>Rate</span><b>${c.rate ? c.rate+'% Monthly' : 'No Interest'}</b></div>
+  let loansHtml = c.loans.map((l,idx)=>{
+    let rem=remainingPrincipalLoan(l); let pend=pendingInterestLoan(l);
+    let payHtml='';
+    let allPays=[...(l.principalPaid||[]).map((p,i)=>({date:p.date,type:'Principal',amt:p.amount,idx:i,pt:'P'})), ...(l.interestPaid||[]).map((p,i)=>({date:p.date,type:'Interest',amt:p.amount,idx:i,pt:'I'}))].sort((a,b)=>new Date(a.date)-new Date(b.date));
+    allPays.forEach(p=>{ payHtml+=`<div class="pay-item"><span>${p.date} - ${p.type} - Rs. ${p.amt}</span><button class="light" onclick="editPaymentDate(${c.id},${l.id},'${p.pt}',${p.idx})">Edit Date</button></div>`; });
+    let pdfHtml=(l.pdfs||[]).map((p,i)=>`<div class="pdf-item"><span>${p.name}</span><div class="pdf-btns"><button class="blue" onclick="viewPDF(${c.id},${l.id},${i})">View</button><button class="red" onclick="deletePDF(${c.id},${l.id},${i})">Delete</button></div></div>`).join('');
+    return `<div class="loan-box ${isLoanDue(l)?'due-loan':''}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>Loan ${idx+1} - Rs. ${l.given}</b><span style="font-size:13px;color:#64748B">${l.date}</span></div>
+    <div class="info-row"><span>Rate</span><b>${l.rate?l.rate+'% Monthly':'No Interest'}</b></div>
     <div class="info-row"><span>Remaining Principal</span><b>Rs. ${rem}</b></div>
-    <div class="info-row"><span>Pending Interest</span><b>${pend<0?pend+' (Advance)':pend}</b></div>
-    <div class="info-row"><span>Principal Received</span><span>Rs. ${totalPrincipalPaid(c)}</span></div>
-    <div class="info-row"><span>Interest Received</span><span>Rs. ${totalInterestPaid(c)}</span></div>
+    <div class="info-row"><span>Pending Interest</span><b>Rs. ${pend}</b></div>
+    <div class="info-row"><span>Principal Received</span><span>Rs. ${totalPrincipalPaidLoan(l)}</span></div>
+    <div class="info-row"><span>Interest Received</span><span>Rs. ${totalInterestPaidLoan(l)}</span></div>
+    ${l.remark?`<div class="remark-box">Remark: ${l.remark}</div>`:''}
+    <div class="flex"><button class="green" onclick="addPrincipal(${c.id},${l.id})">Principal Received</button><button class="blue" onclick="addInterest(${c.id},${l.id})">Interest Received</button></div>
+    <div class="flex"><button class="light" onclick="viewStatement(${c.id},${l.id})">View Statement</button><button onclick="editLoan(${c.id},${l.id})">Edit Loan</button></div>
+    <div class="flex"><button class="red" onclick="deleteLoan(${c.id},${l.id})">Delete Loan</button></div>
+    <h4 style="margin:12px 0 4px">Payments</h4>${payHtml||'<small>No payments yet</small>'}
+    <h4 style="margin:10px 0 4px">PDFs</h4>${pdfHtml||'<small>No PDF yet</small>'}
+    </div>`;
+  }).join('');
+  h+=`<div class="card client-card" ${anyDue?'style="border:2px solid #E11D48"':''}>
+   <div class="client-head" onclick="toggleClient(${c.id})">
+     <div class="client-main"><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><div class="client-name">${c.name}</div><span class="badge ${c.closed?'badge-closed':''}">${c.closed?'CLOSED':'ACTIVE'}</span>${dueBadge}</div>
+     <div class="client-sub">${c.phone||''} | ${c.loans.length} Loan(s) | Given: Rs. ${totalGiven}</div>
+     <div class="client-date">Next Due: ${nextDueDate(c)} | Loan Date(s): ${loanDates}</div>
+     </div>
+     <div class="client-bal"><b>Rs. ${totalBal}</b><span>Balance</span></div>
+     <div class="arrow ${isOpen?'open':''}">›</div>
    </div>
-   <div class="flex"><button class="green" onclick="addPrincipal(${c.id})">Principal Received</button><button class="blue" onclick="addInterest(${c.id})">Interest Received</button></div>
-   <div class="flex"><button class="light" onclick="viewStatement(${c.id})">View Statement</button><button class="grey" onclick="generatePDFById(${c.id},'Statement')">Generate PDF Now</button></div>
-   <div class="flex"><button onclick="editClient(${c.id})">Edit</button><button class="red" onclick="delClient(${c.id})">Delete</button><button class="orange" onclick="closeAccount(${c.id})">Close Account</button></div>
-   <h4 style="margin:12px 0 4px">PDFs</h4>${pdfHtml||'<small>No PDF yet</small>'}
+   <div class="client-body ${isOpen?'show':''}">
+   ${remarkHtml}
+   ${loansHtml}
+   <div class="flex"><button class="purple" onclick="addLoan(${c.id})">+ Add New Loan</button></div>
+   <div class="flex"><button onclick="editClient(${c.id})">Edit Client</button><button class="red" onclick="delClient(${c.id})">Delete Client</button></div>
+   <div class="flex"><button class="orange" onclick="closeAccount(${c.id})">Close Account</button></div>
+   </div>
    </div>`;
  });
  document.getElementById('list').innerHTML=h||'<p style="text-align:center">No entry yet</p>';
  let hh='<table><tr><th>Date</th><th>Name</th><th>Type</th><th>Amount</th></tr>';
- data.forEach(c=>{
-  c.principalPaid.forEach(p=>{ hh+=`<tr><td>${p.date}</td><td>${c.name}</td><td>Principal</td><td>Rs. ${p.amount}</td></tr>` });
-  c.interestPaid.forEach(p=>{ hh+=`<tr><td>${p.date}</td><td>${c.name}</td><td>Interest</td><td>Rs. ${p.amount}</td></tr>` });
- });
+ data.forEach(c=>{ c.loans.forEach(l=>{ l.principalPaid.forEach(p=>{ hh+=`<tr><td>${p.date}</td><td>${c.name} (Loan ${l.date})</td><td>Principal</td><td>Rs. ${p.amount}</td></tr>` }); l.interestPaid.forEach(p=>{ hh+=`<tr><td>${p.date}</td><td>${c.name} (Loan ${l.date})</td><td>Interest</td><td>Rs. ${p.amount}</td></tr>` }); }); });
  hh+='</table>';
  document.getElementById('history').innerHTML=hh;
  sendDueNotifications(dueList);
